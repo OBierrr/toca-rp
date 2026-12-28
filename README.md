@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/media/banner.png" alt="Toca RP — De furries para furries. Código aberto e comunidade. Kohaku dá boas-vindas à toca." width="100%">
+  <img src="docs/media/banner.png" alt="Toca RP — Diferentes fursonas, um mesmo lar. Código aberto e comunidade. Kohaku dá boas-vindas à toca." width="100%">
   <h1>🐾 Toca RP</h1>
-  <p><strong>Uma toca que pode inspirar muitas outras.</strong></p>
+  <p><strong>Diferentes fursonas, um mesmo lar.</strong></p>
   <p>Uma base aberta de comunidade furry, criada para aproximar pessoas, valorizar artistas e facilitar encontros locais.</p>
   <p>
     <a href="LICENSE"><img src="docs/media/badges/license.svg" alt="Licença MIT"></a>
@@ -179,5 +179,5 @@ Se algo da Toca RP ajudar sua ideia a crescer, já valeu a pena. Forks, melhoria
 <div align="center">
   <img src="docs/media/kohaku-dev.png" alt="Kohaku acena para os amigos da comunidade" width="140">
   <p><strong>Que cada nova toca encontre sua galera. 🐾</strong></p>
-  <sub>Feito de furries para furries.</sub>
+  <sub>Diferentes fursonas, um mesmo lar.</sub>
 </div>
