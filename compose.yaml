@@ -1,0 +1,59 @@
+name: toca-rp
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://toca_rp:${POSTGRES_PASSWORD:?Execute python3 scripts/setup.py}@db:5432/toca_rp
+      APP_ORIGIN: ${APP_ORIGIN:?Defina APP_ORIGIN}
+      INVITE_CODE: ${INVITE_CODE:?Defina INVITE_CODE}
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
+      MODERATION_CONTACT: ${MODERATION_CONTACT:?Defina o contato de moderação}
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-3817}:3000"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 150
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: toca_rp
+      POSTGRES_USER: toca_rp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Execute python3 scripts/setup.py}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U toca_rp -d toca_rp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=30, -c, log_statement=none]
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 100
+    shm_size: 64m
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  pgdata:
+  uploads:

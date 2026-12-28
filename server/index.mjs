@@ -1,0 +1,14 @@
+import http from 'node:http';
+import {mkdir} from 'node:fs/promises';
+import {database,migrate} from './db.mjs';
+import {createApp} from './app.mjs';
+import {expireLocations} from './nearby.mjs';
+const {DATABASE_URL,APP_ORIGIN,UPLOAD_DIR='/data/uploads',INVITE_CODE,REGISTRATION_OPEN='false',MODERATION_CONTACT='Administrador da comunidade',PORT='3000'}=process.env;
+if(!DATABASE_URL||!APP_ORIGIN)throw new Error('Configure DATABASE_URL e APP_ORIGIN.');
+if(!INVITE_CODE&&REGISTRATION_OPEN!=='true')throw new Error('Defina INVITE_CODE para o beta privado.');
+const db=database(DATABASE_URL);await migrate(db);await db.query('DELETE FROM sessions WHERE expires_at<now()');await mkdir(UPLOAD_DIR,{recursive:true});await expireLocations(db);
+const locationCleanup=setInterval(()=>expireLocations(db).catch(()=>console.error('location_cleanup_failed')),3600000);locationCleanup.unref();
+const server=http.createServer(createApp({db,origin:APP_ORIGIN,uploads:UPLOAD_DIR,inviteCode:INVITE_CODE,registrationOpen:REGISTRATION_OPEN==='true',contact:MODERATION_CONTACT}));
+server.requestTimeout=30000;server.headersTimeout=15000;server.keepAliveTimeout=5000;
+server.listen(Number(PORT),'0.0.0.0',()=>console.log('Toca RP pronta na porta '+PORT));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(locationCleanup);server.close(async()=>{await db.end();process.exit(0)});setTimeout(()=>process.exit(1),10000).unref();});

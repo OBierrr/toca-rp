@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b36"><meta name="description" content="Sua toca em Rio Preto e região. Uma comunidade de arte, amizades e encontros, sempre SFW."><title>Toca RP — Sua comunidade</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="chat.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="#inicio" aria-label="Toca RP, início"><span id="logo"></span>Toca RP</a><form class="search" id="search-form"><span data-icon="search"></span><input id="search" type="search" placeholder="Buscar na comunidade" aria-label="Buscar na comunidade"><kbd>/</kbd></form><div class="header-actions"><button class="icon-button mobile-search" id="mobile-search" aria-label="Buscar na comunidade"><span data-icon="search"></span></button><button class="icon-button notification-button" id="notifications" aria-label="Notificações"><span data-icon="bell"></span><i></i></button><button class="account" id="account"><span class="avatar gabriel"></span><span id="account-name">Gabriel</span><span data-icon="chevron"></span></button></div></header>
+<aside class="sidebar"><nav aria-label="Navegação principal"><a href="#inicio" data-page="inicio"><span data-icon="home"></span><span>Início</span></a><a href="#explorar" data-page="explorar"><span data-icon="compass"></span><span>Explorar</span></a><a href="#artes" data-page="artes"><span data-icon="brush"></span><span>Artes</span></a><a href="#encontros" data-page="encontros"><span data-icon="calendar"></span><span>Encontros</span></a><a href="#perfil" data-page="perfil"><span data-icon="user"></span><span>Meu perfil</span></a></nav><div class="sidebar-bottom"><button id="rules"><span data-icon="shield"></span>Regras da comunidade<span data-icon="right"></span></button><div class="sfw"><span data-icon="shield"></span>Comunidade SFW</div><p>18+ · Arte, amizades e respeito</p><span class="demo-label">Prévia com dados fictícios</span></div></aside>
+<div class="layout"><main id="content" tabindex="-1"></main><aside class="rightbar" id="rightbar"></aside></div>
+<dialog id="dialog"><div class="dialog-header"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" aria-label="Fechar"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
+<button class="chat-launcher" id="chat-launcher" aria-label="Abrir conversas" aria-controls="chat-panel" aria-expanded="false"><span id="chat-launcher-icon"></span><span class="chat-launcher-label">Conversas</span><span class="chat-unread" id="chat-unread" hidden></span></button>
+<section class="chat-panel" id="chat-panel" aria-label="Suas conversas" hidden>
+  <div class="chat-panel-heading"><div><h2>Suas conversas <span>🐾</span></h2><p>Um oi pode virar uma amizade.</p></div><button class="icon-button" id="chat-panel-close" aria-label="Fechar contatos"></button></div>
+  <label class="chat-search"><span id="chat-search-icon"></span><input type="search" id="chat-search" placeholder="Buscar um contato" aria-label="Buscar um contato"></label>
+  <div class="chat-contact-list" id="chat-contact-list"></div>
+  <div class="chat-panel-footer">Comunidade SFW · Conversas de exemplo</div>
+</section>
+<dialog class="chat-window" id="chat-window" aria-labelledby="chat-person-name">
+  <header class="chat-window-heading"><button class="icon-button" id="chat-back" aria-label="Voltar aos contatos"></button><span id="chat-person-avatar"></span><div class="chat-person-info"><h2 id="chat-person-name"></h2><p id="chat-person-status"></p></div><button class="icon-button" id="chat-options-toggle" aria-label="Opções da conversa" aria-expanded="false" aria-controls="chat-options"></button><button class="icon-button" id="chat-minimize" aria-label="Minimizar conversa"></button><button class="icon-button" id="chat-window-close" aria-label="Fechar conversa"></button></header>
+  <div class="chat-options" id="chat-options" hidden><button id="chat-view-profile">Ver perfil</button><button id="chat-report">Denunciar conversa</button><button id="chat-block">Bloquear contato</button></div>
+  <div class="chat-context-note"><span id="chat-shield-icon"></span>Boas conversas começam com respeito. Sempre SFW.</div>
+  <div class="chat-messages" id="chat-messages" role="log" aria-label="Mensagens da conversa" aria-live="polite" aria-relevant="additions"></div>
+  <div class="chat-typing" id="chat-typing" role="status" hidden></div>
+  <form class="chat-compose" id="chat-compose"><label class="sr-only" for="chat-message-input">Sua mensagem</label><textarea id="chat-message-input" rows="1" maxlength="1500" placeholder="Escreva uma mensagem..."></textarea><button class="primary chat-send" id="chat-send" aria-label="Enviar mensagem" disabled></button></form>
+  <footer class="chat-window-footer">Prévia com respostas simuladas · Salvo neste navegador</footer>
+</dialog>
+<script src="app.js"></script><script src="chat.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+import {rows,one} from './db.mjs';
+import {approximateRegion,regionDistance,distanceLabel} from '../web/geo.js';
+import {fail} from './security.mjs';
+import {publicUser} from './domain.mjs';
+export async function expireLocations(db){await db.query('DELETE FROM nearby_locations WHERE expires_at<=now()');}
+export function coarseCoordinates(data){try{return approximateRegion(data.latitude,data.longitude);}catch(e){fail(400,e.message);}}
+export async function locationStatus(db,user){await expireLocations(db);const record=await one(db,'SELECT expires_at FROM nearby_locations WHERE user_id=$1',[user.id]);return {sharing:!!record,discoverable:user.profile.discoverable!==false,expiresAt:record?.expires_at||null};}
+export async function shareLocation(db,user,data){if(data.consent!==true)fail(400,'Confirme que deseja aparecer no Furmap.');if(user.profile.discoverable===false)fail(400,'Ative a descoberta do seu perfil nas preferências antes de aparecer no Furmap.');const p=coarseCoordinates(data),expires=new Date(Date.now()+86400000);await db.query('INSERT INTO nearby_locations(user_id,region_lat,region_lon,expires_at) VALUES($1,$2,$3,$4) ON CONFLICT(user_id) DO UPDATE SET region_lat=EXCLUDED.region_lat,region_lon=EXCLUDED.region_lon,expires_at=EXCLUDED.expires_at,updated_at=now()',[user.id,p.latitude,p.longitude,expires]);return {sharing:true,expiresAt:expires};}
+export async function nearbyMembers(db,user,search){await expireLocations(db);const origin=search?coarseCoordinates(search):null;const radius=search?.radius??25;if(![5,10,25,50,100].includes(radius))fail(400,'Escolha um raio de 5, 10, 25, 50 ou 100 km.');
+ const members=await rows(db,`SELECT u.*,n.region_lat,n.region_lon FROM nearby_locations n JOIN users u ON u.id=n.user_id WHERE n.expires_at>now() AND u.suspended=false AND u.id<>$1 AND COALESCE((u.profile->>'discoverable')::boolean,true)=true AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.blocker_id=$1 AND b.blocked_id=u.id) OR (b.blocked_id=$1 AND b.blocker_id=u.id))`,[user.id]);
+ const results=members.map(u=>{const region={latitude:u.region_lat,longitude:u.region_lon};const km=origin?regionDistance(origin,region):null;const p=publicUser(u);return {user:{id:p.id,name:p.name,avatar:p.avatar,city:p.city,roles:p.roles,tags:p.tags,role:p.role},region,distance:km, distanceLabel:km===null?'Região aproximada compartilhada':distanceLabel(km)};}).filter(m=>!origin||m.distance<=radius).sort((a,b)=>origin?a.distance-b.distance:a.user.name.localeCompare(b.user.name,'pt-BR'));
+ return {members:results.slice(0,200).map(({distance,...member})=>member),limited:results.length>200,approximate:true};
+}
