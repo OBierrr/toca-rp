@@ -11,7 +11,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "check": "node scripts/check.mjs",
     "setup": "python3 scripts/setup.py",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4",

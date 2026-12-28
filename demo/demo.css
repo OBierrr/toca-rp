@@ -1,0 +1,24 @@
+/* The original community layout, with an always-visible demo notice. */
+#demo-ribbon{position:fixed;top:0;left:0;right:0;height:38px;z-index:30;background:#173d30;color:#fffef9;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:8px;font-size:12px;line-height:1.2}
+#demo-ribbon>span{min-width:0}#demo-ribbon strong{letter-spacing:.05em;color:#fbe5ac}
+#demo-ribbon>div{display:flex;align-items:center;gap:14px;flex-shrink:0}
+#demo-ribbon a{text-decoration:underline;text-underline-offset:3px}
+#demo-reset{color:#fff;background:#ffffff15;border:1px solid #ffffff50;border-radius:6px;padding:4px 9px;font-size:12px}
+.public-demo .topbar{top:38px}
+.public-demo .sidebar{top:114px}
+.public-demo .layout{margin-top:114px}
+.public-demo .nearby-map{background:#e9efe2;background-image:linear-gradient(90deg,#aabca83d 1px,transparent 1px),linear-gradient(#aabca83d 1px,transparent 1px);background-size:34px 34px}
+.public-demo .welcome .demo-welcome-note{font-size:12px;max-width:510px;line-height:1.5;margin-top:10px;color:#526e5d}
+.public-demo .demo-map-label{font-size:11px;font-weight:700;color:#4b6652;text-shadow:0 1px #fff;white-space:nowrap;pointer-events:none}
+.public-demo .leaflet-container{font:13px/1.4 'Segoe UI',Arial,sans-serif}
+@media(max-width:650px){
+ #demo-ribbon{padding:0 10px;font-size:10px}
+ #demo-ribbon>div{gap:8px}
+ #demo-reset{font-size:10px;padding:5px 7px}
+ .demo-ribbon-detail{display:none}
+ .public-demo .topbar{top:38px}
+ .public-demo .sidebar{top:auto;bottom:0}
+ .public-demo .layout{margin-top:104px}
+ .public-demo .welcome .demo-welcome-note{max-width:100%;font-size:11px}
+ .public-demo .welcome-paw{display:none}
+}

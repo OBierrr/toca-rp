@@ -15,6 +15,11 @@
 
 ---
 
+<div align="center">
+  <a href="https://obierrr.github.io/toca-rp/"><img src="docs/media/experimentar.png" alt="Kohaku convida você: venha conhecer a Toca! Experimentar a demo — sem cadastro, dados fictícios." width="100%"></a>
+  <p><strong><a href="https://obierrr.github.io/toca-rp/">🐾 Abrir a demonstração interativa</a></strong> · Gratuita, sem cadastro e sem instalar nada.</p>
+</div>
+
 ## De onde veio essa toca?
 
 <img src="docs/media/kohaku-dev.png" alt="Kohaku, kitsune com laptop, acenando" width="215" align="right">
@@ -73,9 +78,17 @@ Capturas feitas com contas e conteúdo fictícios na aplicação conectada, usan
 
 ## 🚀 Experimente a toca
 
-### 1. Demonstração completa sem Docker
+### 1. Demonstração online (GitHub Pages)
 
-É a maneira mais simples de conhecer o beta. Instale Node.js 24, baixe/clone este repositório (botão **Code** do GitHub), entre na pasta `toca-rp` e rode:
+**[Experimente a Toca RP no navegador →](https://obierrr.github.io/toca-rp/)**
+
+Explore as telas do beta como Kohaku: publique, comente, edite o perfil, crie fursonas, teste encontros, conversas simuladas, criadores, notificações, Furmap e a moderação de exemplo. Não é necessário instalar nada. As alterações são locais à aba e desaparecem ao recarregar ou reiniciar. O mapa usa regiões fictícias e não solicita a localização real. Esta versão serve para conhecer os fluxos, sem executar o backend ou compartilhar dados com outros visitantes.
+
+[Como a demonstração online funciona e como publicá-la em um fork](docs/DEMO-ONLINE.md).
+
+### 2. Demonstração completa local sem Docker
+
+Para conhecer o beta com a API e o banco de dados de teste, instale Node.js 24, baixe/clone este repositório (botão **Code** do GitHub), entre na pasta `toca-rp` e rode:
 
 ```bash
 npm ci
@@ -84,7 +97,7 @@ npm run demo
 
 Abra o endereço `DEMO_URL` exibido no terminal. Use a conta fictícia `kohaku@example.com` e a senha `test-password-12345`. Para explorar a moderação, use `moderadordemo@example.com` com a mesma senha. Essas contas existem exclusivamente nessa demonstração local; a instalação real começa sem usuários. A demonstração usa um banco em memória e pasta de mídias temporária, roda em loopback numa porta livre e perde os dados ao encerrar normalmente com Ctrl+C. Não exponha essa sessão na internet.
 
-### 2. Protótipo visual original
+### 3. Protótipo visual original
 
 Se só quiser navegar no primeiro design (Python 3, sem npm nem banco):
 
@@ -94,7 +107,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Abra [http://localhost:8080](http://localhost:8080). Esse protótipo usa dados simulados no navegador e não contém todas as funções do beta conectado.
 
-### 3. Instalação persistente com Docker
+### 4. Instalação persistente com Docker
 
 No macOS, use `Iniciar-Toca-RP.command` depois de instalar o Docker Desktop. O passo a passo está no [guia Mac](docs/MAC.md).
 
@@ -132,6 +145,7 @@ Dois serviços Docker: aplicação e banco. A interface usa HTML/CSS/JavaScript 
 | Pasta | Para que serve |
 | --- | --- |
 | [`dist/`](dist/) | Protótipo visual e estilos/artes compartilhados. |
+| [`demo/`](demo/) | Dados fictícios e adaptações exclusivas da demonstração online. |
 | [`web/`](web/) | Interface conectada, preferências, Furmap e mapa local. |
 | [`server/`](server/) | API HTTP, autenticação, regras, banco, geolocalização aproximada. |
 | [`migrations/`](migrations/) | Esquema e evolução SQL. |
@@ -144,6 +158,7 @@ Dois serviços Docker: aplicação e banco. A interface usa HTML/CSS/JavaScript 
 | Documento | O que você encontra |
 | --- | --- |
 | [Ideias e próximas oportunidades](docs/IDEIAS.md) | Conceitos, recursos entregues e propostas futuras. |
+| [Demonstração online](docs/DEMO-ONLINE.md) | Publicação estática, simulações e limites. |
 | [Galeria de telas](docs/TELAS.md) | Capturas e explicações das interações. |
 | [Arquitetura e mapa de código](docs/ARQUITETURA.md) | Rotas, funções, persistência e decisões técnicas. |
 | [Como adaptar à sua comunidade](docs/ADAPTAR.md) | Aproveitar o visual, funções individuais ou fazer um fork. |
@@ -178,6 +193,6 @@ Se algo da Toca RP ajudar sua ideia a crescer, já valeu a pena. Forks, melhoria
 
 <div align="center">
   <img src="docs/media/kohaku-dev.png" alt="Kohaku acena para os amigos da comunidade" width="140">
-  <p><strong>Que cada nova toca encontre sua galera. 🐾</strong></p>
+  <p><strong>O futuro da comunidade também está nas suas patas. 🐾</strong></p>
   <sub>Diferentes fursonas, um mesmo lar.</sub>
 </div>

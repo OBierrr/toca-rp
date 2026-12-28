@@ -15,3 +15,5 @@ coverage/
 *.pem
 *.key
 .DS_Store
+
+.pages-build/

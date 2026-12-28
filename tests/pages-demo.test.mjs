@@ -1,0 +1,58 @@
+import {test,before} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import vm from 'node:vm';
+import {JSDOM} from 'jsdom';
+const dir=new URL('../.pages-build/',import.meta.url);
+const read=name=>readFile(new URL(name,dir),'utf8');
+before(()=>execFileSync(process.execPath,['scripts/build-pages.mjs'],{cwd:new URL('..',import.meta.url),stdio:'inherit'}));
+async function wait(fn,label){for(let i=0;i<150;i++){if(fn())return;await new Promise(r=>setTimeout(r,20));}throw Error(label);}
+test('public Pages artifact uses relative assets, no backend or real location, and interactive production screens',async()=>{
+ const output=await readdir(dir);
+ assert.ok(output.includes('index.html')&&output.includes('mock-api.js'));
+ for(const forbidden of ['.env','server','migrations','node_modules','compose.yaml','.git'])assert.ok(!output.includes(forbidden));
+ const html=await read('index.html');
+ assert.match(html,/connect-src 'none'/);
+ assert.match(html,/Dados fictícios/);
+ assert.doesNotMatch(html,/(?:src|href)="\/(?!\/)/);
+ const dom=new JSDOM(html,{url:'https://example.github.io/toca-rp/',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,d=w.document,ctx=dom.getInternalVMContext();
+ let external=0;
+ w.fetch=()=>{external++;throw Error('Forbidden request');};
+ Object.defineProperty(w.navigator,'geolocation',{get(){external++;throw Error('Forbidden location');}});
+ Object.defineProperty(w.navigator,'permissions',{get(){external++;throw Error('Forbidden permission');}});
+ w.scrollTo=()=>{};w.setInterval=()=>1;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ const run=async name=>vm.runInContext(await read(name),ctx);
+ const click=s=>{const el=d.querySelector(s);assert.ok(el,s);el.click();};
+ const set=(s,v)=>{const el=d.querySelector(s);assert.ok(el,s);el.value=v;};
+ const submit=s=>d.querySelector(s).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+ const has=(s,t)=>d.querySelector(s)?.textContent.includes(t);
+ const ready=async(s,t)=>wait(()=>has(s,t),'Expected '+s+' '+t);
+ const go=async(route,s)=>{w.location.hash=route;await wait(()=>vm.runInContext('model.page',ctx)===route&&d.querySelector(s)&&!d.querySelector('#content').hasAttribute('aria-busy'),'Page '+route);};
+ try{
+ await run('mock-api.js');await run('nearby.js');await run('live.js');await run('boot.js');
+ await ready('#content','Olá, Kohaku!');
+ assert.ok(!d.body.classList.contains('signed-out'));
+ set('#publish-form textarea','Publicação da sessão');submit('#publish-form');await ready('#content','Publicação da sessão');
+ click('[data-like="post-luna"]');await ready('[data-like="post-luna"]','13 curtidas');
+ click('[data-comments="post-luna"]');set('[data-comment-form="post-luna"] input','Comentário de teste');submit('[data-comment-form="post-luna"]');await ready('#comments-post-luna','Comentário de teste');
+ await go('explorar','#discovery-form');set('#discovery-form [name=q]','Luna');submit('#discovery-form');await wait(()=>has('#people-results','Luna')&&!has('#people-results','Ravi'),'Affinity search');
+ await go('perfil','.profile-name-row');click('[data-action=thought]');set('#profile-edit-form [name=thought]','Pensamento de teste');submit('#profile-edit-form');await ready('.thought-text','Pensamento de teste');
+ click('[data-action=public-preview]');await wait(()=>d.querySelector('.profile-preview-note'),'Public view');assert.ok(!d.querySelector('[data-action=thought]'));
+ await go('perfil','.profile-name-row');click('[data-action=thought]');click('[data-action=remove-thought]');submit('#profile-edit-form');await wait(()=>d.querySelector('.thought-empty'),'Empty thought');
+ click('[data-action=public-preview]');await wait(()=>d.querySelector('.profile-preview-note'),'Empty public view');assert.equal(d.querySelector('.thought-bubble'),null);
+ await go('fursonas','[data-action=fursona-new]');click('[data-action=fursona-new]');set('[name=name]','Sora');set('[name=species]','Raposa');click('#fursona-form [name=authorized]');submit('#fursona-form');await ready('#content','Sora');
+ await go('criadores','#creator-results');click('[data-action=creator-edit]');await wait(()=>d.querySelector('#creator-form'),'Creator form');set('[name=title]','Ateliê de teste');set('[name=status]','trades');click('#creator-form [name=authorized]');submit('#creator-form');await ready('#creator-results','Ateliê de teste');
+ await go('encontros','[data-event="event-cafe"]');click('[data-event="event-cafe"]');await wait(()=>d.querySelector('[data-rsvp]'),'RSVP');click('[data-rsvp]');await ready('#dialog-content','Sua presença está confirmada');click('#dialog-close');
+ click('[data-event="event-jogos"]');await wait(()=>d.querySelector('[data-rsvp="event-jogos"]'),'Waitlist');click('[data-rsvp]');await ready('#dialog-content','lista de espera');click('#dialog-close');
+ click('#chat-launcher');await wait(()=>d.querySelector('[data-thread=thread-luna]'),'Contacts');click('[data-thread=thread-luna]');await ready('#chat-messages','Oi, Kohaku');set('#chat-message-input','Oi, demo!');submit('#chat-compose');await ready('#chat-messages','resposta fictícia');click('#chat-window-close');
+ click('#chat-launcher');click('[data-thread=thread-nico]');await wait(()=>d.querySelector('[data-chat-decision]'),'Chat consent');click('[data-chat-decision=accepted]');await wait(()=>!d.querySelector('#chat-message-input').disabled,'Chat accepted');click('#chat-window-close');
+ await go('furmap','#nearby-locate');await ready('#nearby-results','Luna');click('#nearby-locate');await ready('#nearby-location-message','Nenhuma localização real');
+ click('#nearby-share');click('#nearby-consent-form [name=consent]');submit('#nearby-consent-form');await ready('#nearby-sharing-status','Você aparece');click('#nearby-stop');await ready('#nearby-sharing-status','não está aparecendo');
+ click('#notifications');await ready('#dialog-content','Nova resposta simulada');click('[data-action=read-all]');await wait(()=>!d.querySelector('.notification-new'),'Notifications read');click('#dialog-close');
+ await go('moderacao','[data-admin-action=resolve_report]');click('[data-admin-action=resolve_report]');set('#admin-action-form [name=reason]','Teste da fila');submit('#admin-action-form');await ready('#content','resolved');
+ assert.equal(external,0);assert.equal(w.localStorage.length,0);assert.equal(w.sessionStorage.length,0);assert.equal(d.cookie,'');
+ }finally{dom.window.close();}
+});
