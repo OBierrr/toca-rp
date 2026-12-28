@@ -1,0 +1,17 @@
+.git
+.openai
+node_modules
+.env
+.env.*
+backups
+.data
+tests
+docs
+*.zip
+*.tar.gz
+
+.github
+README.md
+CONTRIBUTING.md
+SECURITY.md
+CODE_OF_CONDUCT.md
